@@ -1,4 +1,4 @@
-l<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -331,16 +331,13 @@ l<!DOCTYPE html>
 <div class="player" id="player">
 
   <div class="cover-wrap">
-    <!-- GANTI src GAMBAR DI BAWAH INI DENGAN FOTO COVER KAMU -->
     <img id="cover" src="Yui1.jpg" alt="Cover Album Runaway - AURORA">
   </div>
 
   <div class="song-title" id="songTitle">🎵 Runaway</div>
   <div class="song-artist" id="songArtist">💜 AURORA</div>
 
-  <!-- GANTI src AUDIO DI BAWAH INI DENGAN FILE LAGU RUNAWAY KAMU (misal: runaway.mp3) -->
-  <audio id="audioPlayer" src="
-AURORA - Runaway.mp3" preload="metadata"></audio>
+  <audio id="audioPlayer" src="runaway.mp3" preload="metadata"></audio>
 
   <div class="progress-bar" id="progressBar">
     <div class="progress-fill" id="progressFill"></div>
@@ -394,7 +391,6 @@ AURORA - Runaway.mp3" preload="metadata"></audio>
     <button class="gallery-back" id="galleryBack">← Kembali</button>
   </div>
   <div class="gallery-grid">
-    <!-- GANTI src DI SETIAP FOTO DI BAWAH DENGAN FOTO KAMU -->
     <div class="photo-item"><img src="iky5.png" alt="Foto 1"></div>
     <div class="photo-item"><img src="iky2.jpg" alt="Foto 2"></div>
     <div class="photo-item"><img src="iky3.jpg" alt="Foto 3"></div>
@@ -438,9 +434,12 @@ AURORA - Runaway.mp3" preload="metadata"></audio>
 
   playBtn.addEventListener('click', () => {
     if (!isPlaying) {
-      audio.play().then(() => setPlayState(true)).catch(() => {
-        // Fallback visual jika file audio belum ada di folder
+      audio.play().then(() => {
         setPlayState(true);
+      }).catch((err) => {
+        setPlayState(false);
+        console.error('Gagal memutar audio:', err);
+        alert('Audio gagal diputar. Pastikan file runaway.mp3 ada di folder yang sama dan formatnya valid.');
       });
     } else {
       audio.pause();
@@ -455,19 +454,19 @@ AURORA - Runaway.mp3" preload="metadata"></audio>
   });
 
   nextBtn.addEventListener('click', () => {
-    if (audio.duration) {
+    if (Number.isFinite(audio.duration)) {
       audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
     }
   });
 
   audio.addEventListener('loadedmetadata', () => {
-    if (audio.duration) {
+    if (Number.isFinite(audio.duration)) {
       totalTimeEl.textContent = formatTime(audio.duration);
     }
   });
 
   audio.addEventListener('timeupdate', () => {
-    if (audio.duration) {
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
       const percent = (audio.currentTime / audio.duration) * 100;
       progressFill.style.width = percent + '%';
       currentTimeEl.textContent = formatTime(audio.currentTime);
@@ -480,13 +479,19 @@ AURORA - Runaway.mp3" preload="metadata"></audio>
     currentTimeEl.textContent = '0:00';
   });
 
+  audio.addEventListener('error', () => {
+    setPlayState(false);
+    totalTimeEl.textContent = 'Error';
+    console.error('Error memuat audio:', audio.error);
+  });
+
   // Progress bar bisa diklik untuk pindah posisi
   progressBar.addEventListener('click', (e) => {
     const rect = progressBar.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    progressFill.style.width = (ratio * 100) + '%';
-    if (audio.duration) {
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
       audio.currentTime = ratio * audio.duration;
+      progressFill.style.width = (ratio * 100) + '%';
       currentTimeEl.textContent = formatTime(audio.currentTime);
     }
   });
